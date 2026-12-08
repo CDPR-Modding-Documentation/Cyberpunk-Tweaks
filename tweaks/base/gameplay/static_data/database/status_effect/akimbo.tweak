@@ -20,14 +20,15 @@ DoubleTroubleLogic : StatusEffect
 					{
 						prereqRecord = 
 						{
-							conditions += 
+							nestedPrereqs = 
 							[
 								{
 									attackType = "QuickMelee";
 									invert = true;
-								} : AttackTypeHitPrereqCondition
+								} : AttackTypeHitPrereqCondition, 
+								"NewPerks.DualWieldingHitPrereq"
 							];
-						} : Prereqs.ProcessHitTriggered;
+						} : ANDPrereq;
 						value = 0.625f;
 					} : MultiplyDamage;
 				} : ApplyEffectorOnPlayer, 
@@ -50,22 +51,12 @@ DoubleTroubleLogic : StatusEffect
 							{
 								statType = "BaseStats.SpreadAdsDefaultX";
 								modifierType = "Multiplier";
-								value = 0.15f;
+								value = 0.85f;
 							} : ConstantStatModifier, 
 							{
 								statType = "BaseStats.SpreadAdsDefaultY";
 								modifierType = "Multiplier";
-								value = 0.15f;
-							} : ConstantStatModifier, 
-							{
-								statType = "BaseStats.SpreadAdsFastSpeedMinAdd";
-								modifierType = "Multiplier";
-								value = 0.f;
-							} : ConstantStatModifier, 
-							{
-								statType = "BaseStats.SpreadAdsFastSpeedMaxAdd";
-								modifierType = "Multiplier";
-								value = 0.f;
+								value = 0.85f;
 							} : ConstantStatModifier
 						];
 					};
@@ -79,7 +70,7 @@ ValentinosFrenzySE : StatusEffect
 {
 	gameplayTags += 
 	[
-		"NoQuickMelee"
+		"ValentinosFrenzy", "NoQuickMelee"
 	];
 	fk< GameplayLogicPackage >[] packages = 
 	[
@@ -113,7 +104,35 @@ ValentinosFrenzySE : StatusEffect
 					int countToRefund = 1;
 					CName weapon = "WeaponLeft";
 					effectorClassName = "ValentinosFrenzyEffector";
-				} : Effector
+				} : Effector, 
+				{
+					statGroup = 
+					{
+						statModifiers = 
+						[
+							{
+								statType = "BaseStats.SpreadDefaultX";
+								modifierType = "Multiplier";
+								value = 1.5f;
+							} : ConstantStatModifier, 
+							{
+								statType = "BaseStats.SpreadMaxX";
+								modifierType = "Multiplier";
+								value = 1.5f;
+							} : ConstantStatModifier, 
+							{
+								statType = "BaseStats.SpreadDefaultY";
+								modifierType = "Multiplier";
+								value = 1.5f;
+							} : ConstantStatModifier, 
+							{
+								statType = "BaseStats.SpreadMaxY";
+								modifierType = "Multiplier";
+								value = 1.5f;
+							} : ConstantStatModifier
+						];
+					};
+				} : ApplyStatGroupOnWeapon
 			];
 		}
 	];
@@ -156,6 +175,25 @@ ValentinosFrenzyTripleTequilaStackSE : StatusEffect
 	];
 }
 
+ValentinosFrenzyCooldown : StatusEffect
+{
+	gameplayTags += 
+	[
+		"ValentinosFrenzy"
+	];
+	duration = 
+	{
+		statModifiers = 
+		[
+			{
+				statType = "BaseStats.MaxDuration";
+				modifierType = "Additive";
+				value = 0.6f;
+			} : ConstantStatModifier
+		];
+	};
+}
+
 DoubleDipLogic : StatusEffect
 {
 	bool isAffectedByTimeDilationPlayer = true;
@@ -193,22 +231,22 @@ DoubleDipLogic : StatusEffect
 							{
 								statType = "BaseStats.RecoilKickMin";
 								modifierType = "Multiplier";
-								value = 0.65f;
+								value = 0.8f;
 							} : ConstantStatModifier, 
 							{
 								statType = "BaseStats.RecoilKickMax";
 								modifierType = "Multiplier";
-								value = 0.65f;
+								value = 0.8f;
 							} : ConstantStatModifier, 
 							{
 								statType = "BaseStats.SpreadAdsDefaultX";
 								modifierType = "Multiplier";
-								value = 0.20f;
+								value = 0.8f;
 							} : ConstantStatModifier, 
 							{
 								statType = "BaseStats.SpreadAdsDefaultY";
 								modifierType = "Multiplier";
-								value = 0.20f;
+								value = 0.8f;
 							} : ConstantStatModifier, 
 							{
 								statType = "BaseStats.SpreadAdsFastSpeedMinAdd";
@@ -275,6 +313,11 @@ Triple_Tequila_Stack : BuffStatusEffect
 								statType = "BaseStats.MitigationChance";
 								modifierType = "Additive";
 								value = 10.0f;
+							} : ConstantStatModifier, 
+							{
+								statType = "BaseStats.TripleTequilaStacks";
+								modifierType = "Additive";
+								value = 1.0f;
 							} : ConstantStatModifier
 						];
 					} : StatModifierGroup;
@@ -308,12 +351,12 @@ SplashOfLoveFireRateSE : StatusEffect
 							{
 								statType = "BaseStats.CycleTime";
 								modifierType = "Additive";
-								value = -0.01f;
+								value = 0.0f;
 							} : ConstantStatModifier, 
 							{
 								statType = "BaseStats.CycleTime";
 								modifierType = "AdditiveMultiplier";
-								value = -0.25f;
+								value = -0.3333f;
 							} : ConstantStatModifier
 						];
 					} : StatModifierGroup;
@@ -399,12 +442,11 @@ HighTabLogic : StatusEffect
 					{
 						nestedPrereqs = 
 						[
-							{
-								statType = "BaseStatusEffect.Triple_Tequila_Stack";
+							"NewPerks.DualWieldingRangedKillPrereq", "Prereqs.CoolDualWieldGunsHeldPrereq", {
+								statType = "TripleTequilaStacks";
 								valueToCheck = 0;
 								comparisonType = "Equal";
-							} : StatPrereq, 
-							"Perks.IsTargetKilled"
+							} : StatPrereq
 						];
 					} : ANDPrereq;
 					statPoolUpdates = 
@@ -420,12 +462,11 @@ HighTabLogic : StatusEffect
 					{
 						nestedPrereqs = 
 						[
-							{
-								statType = "BaseStatusEffect.Triple_Tequila_Stack";
+							"NewPerks.DualWieldingRangedKillPrereq", "Prereqs.CoolDualWieldGunsHeldPrereq", {
+								statType = "TripleTequilaStacks";
 								valueToCheck = 1;
 								comparisonType = "Equal";
-							} : StatPrereq, 
-							"Perks.IsTargetKilled"
+							} : StatPrereq
 						];
 					} : ANDPrereq;
 					statPoolUpdates = 
@@ -441,12 +482,11 @@ HighTabLogic : StatusEffect
 					{
 						nestedPrereqs = 
 						[
-							{
-								statType = "BaseStatusEffect.Triple_Tequila_Stack";
+							"NewPerks.DualWieldingRangedKillPrereq", "Prereqs.CoolDualWieldGunsHeldPrereq", {
+								statType = "TripleTequilaStacks";
 								valueToCheck = 2;
 								comparisonType = "Equal";
-							} : StatPrereq, 
-							"Perks.IsTargetKilled"
+							} : StatPrereq
 						];
 					} : ANDPrereq;
 					statPoolUpdates = 
@@ -462,12 +502,11 @@ HighTabLogic : StatusEffect
 					{
 						nestedPrereqs = 
 						[
-							{
-								statType = "BaseStatusEffect.Triple_Tequila_Stack";
+							"NewPerks.DualWieldingRangedKillPrereq", "Prereqs.CoolDualWieldGunsHeldPrereq", {
+								statType = "TripleTequilaStacks";
 								valueToCheck = 3;
 								comparisonType = "Equal";
-							} : StatPrereq, 
-							"Perks.IsTargetKilled"
+							} : StatPrereq
 						];
 					} : ANDPrereq;
 					statPoolUpdates = 

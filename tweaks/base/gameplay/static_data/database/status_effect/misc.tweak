@@ -2713,3 +2713,66 @@ PhotoModeForceFPPCamera : StatusEffect
 	];
 }
 
+BoarCarver_Healing : BuffStatusEffect
+{
+	duration = 
+	{
+		statModifiers += 
+		[
+			{
+				statType = "BaseStats.MaxDuration";
+				modifierType = "Additive";
+				value = 5.0f;
+			} : ConstantStatModifier
+		];
+	} : StatModifierGroup;
+	packages = 
+	[
+		{
+			effectors = 
+			[
+				{
+					prereqRecord = 
+					{
+						statPoolType = "Health";
+						valueToCheck = 
+						[
+							{
+								statType = "BaseStats.Health";
+								modifierType = "Additive";
+								value = 0.0f;
+							} : ConstantStatModifier
+						];
+						comparisonType = "Greater";
+					} : StatPoolPrereq;
+					poolModifier = 
+					{
+						bool enabled = true;
+						rangeBegin = 0;
+						rangeEnd = 100;
+						startDelay = 0;
+						valuePerSec = 10;
+						bool delayOnChange = false;
+					} : PoolValueModifier;
+					string statPoolType = "Health";
+					string modificationType = "Regeneration";
+				} : ModifyStatPoolModifierEffector, 
+				{
+					prereqRecord = 
+					{
+						statusEffect = "BaseStatusEffect.BoarCarver_Hemorrhage";
+						checkType = "CheckType.Record";
+						count = 1;
+						comparisonType = "Less";
+						range = 8f;
+					} : EntitiesWithStatusEffectPrereq;
+					statusEffects = 
+					[
+						"BaseStatusEffect.BoarCarver_Healing"
+					];
+				} : RemoveStatusEffectsEffector
+			];
+		}
+	];
+}
+

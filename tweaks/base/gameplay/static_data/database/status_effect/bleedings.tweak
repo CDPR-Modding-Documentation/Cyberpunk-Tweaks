@@ -665,3 +665,72 @@ Reflexes_Master_Perk_5_Bleeding : Bleeding
 	];
 }
 
+BoarCarver_Hemorrhage : Bleeding
+{
+	immunityStats = [];
+	packages = 
+	[
+		{
+			bool stackable = true;
+			stats = 
+			[
+				{
+					statType = "BaseStats.JumpHeight";
+					modifierType = "Multiplier";
+					value = 0.5f;
+				} : ConstantStatModifier, 
+				{
+					statType = "BaseStats.CanSprint";
+					modifierType = "AdditiveMultiplier";
+					refObject = "Instigator";
+					refStat = "BaseStats.CanBleedingSlowTarget";
+					opSymbol = "*";
+					value = -1f;
+				} : CombinedStatModifier, 
+				{
+					statType = "BaseStats.BleedingImmunity";
+					modifierType = "Additive";
+					value = 1f;
+				} : ConstantStatModifier
+			];
+			effectors = 
+			[
+				{
+					prereqRecord = "Prereqs.AlwaysTruePrereq";
+					effectorClassName = "TriggerContinuousAttackEffector";
+					delayTime = 0.5f;
+					attackRecord = "Attacks.HighPhysicalDamageOverTime";
+				} : ContinuousAttackEffector, 
+				{
+					prereqRecord = 
+					{
+						nestedPrereqs = 
+						[
+							{
+								statusEffect = "BaseStatusEffect.Defeated";
+								checkType = "CheckType.Type";
+							} : StatusEffectPrereq, 
+							{
+								statPoolType = "Health";
+								comparisonType = "Equal";
+								valueToCheck = 
+								[
+									{
+										statType = "BaseStats.Health";
+										modifierType = "Additive";
+										value = 0.0f;
+									} : ConstantStatModifier
+								];
+							} : StatPoolPrereq
+						];
+					} : ORPrereq;
+					statusEffects = 
+					[
+						"BaseStatusEffect.BoarCarver_Hemorrhage"
+					];
+				} : RemoveStatusEffectsEffector
+			];
+		} : GameplayLogicPackage
+	];
+}
+

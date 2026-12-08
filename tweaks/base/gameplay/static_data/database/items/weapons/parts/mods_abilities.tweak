@@ -5911,14 +5911,35 @@ SihilSwordWeaponModAbility : IconicWeaponModAbilityBase
 						conditions += 
 						[
 							{
-								weaponType = "Melee";
-							} : WeaponTypeHitPrereqCondition
+								attackType = "Melee";
+							} : AttackTypeHitPrereqCondition, 
+							{
+								CName weaponType = "Melee";
+							} : WeaponTypeHitPrereqCondition, 
+							{
+								statusEffect = "BoarCarver_CrippledLegLeft";
+								checkType = "CheckType.Record";
+							} : StatusEffectPresentHitPrereqCondition
 						];
-					} : ProcessHitTriggered, 
-					"NewPerks.EnemyHackedPrereq"
+					} : IsHitTargetAlive, 
+					{
+						conditions += 
+						[
+							{
+								attackType = "Melee";
+							} : AttackTypeHitPrereqCondition, 
+							{
+								CName weaponType = "Melee";
+							} : WeaponTypeHitPrereqCondition, 
+							{
+								statusEffect = "BoarCarver_CrippledLegRight";
+								checkType = "CheckType.Record";
+							} : StatusEffectPresentHitPrereqCondition
+						];
+					} : IsHitTargetAlive
 				];
-			} : ANDPrereq;
-			value = 1.25f;
+			} : ORPrereq;
+			value = 1.33f;
 		} : MultiplyDamage, 
 		{
 			prereqRecord = "Perks.IsPlayerDodging";
@@ -5929,6 +5950,119 @@ SihilSwordWeaponModAbility : IconicWeaponModAbilityBase
 	{
 		iconPath = "ability_offensive";
 		localizedDescription = "LocKey#99110";
+	};
+}
+
+BoarCarverWeaponModAbility : IconicWeaponModAbilityBase
+{
+	effectors = 
+	[
+		{
+			prereqRecord = 
+			{
+				conditions += 
+				[
+					{
+						bodyPart = "LeftLeg";
+						invert = false;
+					} : BodyPartHitPrereqCondition
+				];
+			} : KurtKnifeThrowPrereq;
+			statusEffect = "BaseStatusEffect.BoarCarver_CrippledLegLeft";
+			applicationTarget = "Target";
+			removeWithEffector = false;
+		} : ApplyStatusEffectEffector, 
+		{
+			prereqRecord = 
+			{
+				conditions += 
+				[
+					{
+						bodyPart = "RightLeg";
+						invert = false;
+					} : BodyPartHitPrereqCondition
+				];
+			} : KurtKnifeThrowPrereq;
+			statusEffect = "BaseStatusEffect.BoarCarver_CrippledLegRight";
+			applicationTarget = "Target";
+			removeWithEffector = false;
+		} : ApplyStatusEffectEffector, 
+		{
+			prereqRecord = 
+			{
+				conditions += 
+				[
+					{
+						bodyPart = "Leg";
+						invert = true;
+					} : BodyPartHitPrereqCondition
+				];
+			} : KurtKnifeThrowPrereq;
+			statusEffect = "BaseStatusEffect.BoarCarver_CrippledLegLeft";
+			applicationTarget = "Target";
+			removeWithEffector = false;
+		} : ApplyStatusEffectByChanceEffector, 
+		{
+			prereqRecord = 
+			{
+				nestedPrereqs = 
+				[
+					{
+						conditions += 
+						[
+							{
+								attackType = "Thrown";
+								invert = true;
+							} : AttackTypeHitPrereqCondition, 
+							{
+								CName weaponType = "Melee";
+							} : WeaponTypeHitPrereqCondition, 
+							{
+								statusEffect = "BoarCarver_CrippledLegLeft";
+								checkType = "CheckType.Record";
+							} : StatusEffectPresentHitPrereqCondition
+						];
+					} : IsHitTargetAlive, 
+					{
+						conditions += 
+						[
+							{
+								attackType = "Thrown";
+								invert = true;
+							} : AttackTypeHitPrereqCondition, 
+							{
+								CName weaponType = "Melee";
+							} : WeaponTypeHitPrereqCondition, 
+							{
+								statusEffect = "BoarCarver_CrippledLegRight";
+								checkType = "CheckType.Record";
+							} : StatusEffectPresentHitPrereqCondition
+						];
+					} : IsHitTargetAlive
+				];
+			} : ORPrereq;
+			statusEffect = "BaseStatusEffect.BoarCarver_Hemorrhage";
+			isRandom = false;
+		} : AddStatusEffectToAttackEffector, 
+		{
+			prereqRecord = 
+			{
+				conditions += 
+				[
+					{
+						statusEffect = "BoarCarver_Hemorrhage";
+						checkType = "CheckType.Record";
+						invert = false;
+					} : StatusEffectPresentHitPrereqCondition
+				];
+			} : IsHitTargetAlive;
+			statusEffect = "BaseStatusEffect.BoarCarver_Healing";
+		} : ApplyStatusEffectOnPlayer
+	];
+	UIData = 
+	{
+		iconPath = "ability_offensive";
+		localizedDescription = "LocKey#99422";
 	};
 }
 
